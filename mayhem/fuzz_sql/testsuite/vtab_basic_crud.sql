@@ -1,0 +1,12 @@
+CREATE VIRTUAL TABLE idx USING GRAPH_INDEX(embedding FLOAT[3], metric=l2);
+INSERT INTO idx(rowid, embedding) VALUES (1, '[0,0,0]');
+INSERT INTO idx(rowid, embedding) VALUES (2, vexdb_f32('[3,4,0]'));
+INSERT INTO idx(embedding) VALUES ('[1,1,1]');
+SELECT count(*) FROM idx;
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[0,0,0]' AND k = 2;
+UPDATE idx SET embedding = '[0,0,9]' WHERE rowid = 3;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0,8]' AND k = 1;
+DELETE FROM idx WHERE rowid = 1;
+SELECT count(*) FROM idx;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0,0]' AND k = 5;
+DROP TABLE idx;

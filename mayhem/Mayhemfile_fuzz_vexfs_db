@@ -1,0 +1,12 @@
+project: savantenvs/VexDB-Lite
+target: fuzz_vexfs_db
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_vexfs_db/testsuite
+
+cmds:
+  - cmd: /mayhem/build/mayhem-bin/fuzz_vexfs_db
+    libfuzzer: true
+    timeout: 10
+    # Seeds are whole SQLite files (24-536 KB); the 8 KB default would cut them to pages 1-2.
+    max_length: 1048576

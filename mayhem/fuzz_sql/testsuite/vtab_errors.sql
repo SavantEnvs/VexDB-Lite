@@ -1,0 +1,11 @@
+CREATE VIRTUAL TABLE idx USING GRAPH_INDEX(embedding FLOAT[3], metric=l2);
+INSERT INTO idx(rowid, embedding) VALUES (1, '[1,2,3]');
+INSERT INTO idx(rowid, embedding) VALUES (2, '[1,2]');
+INSERT INTO idx(rowid, embedding) VALUES (1, '[4,5,6]');
+INSERT INTO idx(rowid, embedding) VALUES (3, NULL);
+SELECT rowid FROM idx WHERE embedding MATCH '[1,2,3]';
+SELECT rowid FROM idx WHERE embedding MATCH '[1,2,3]' AND k = 0;
+INSERT INTO idx(rowid, embedding, distance) VALUES (4, '[1,2,3]', 1.0);
+CREATE VIRTUAL TABLE bad1 USING GRAPH_INDEX(v FLOAT[3], metric=hamming);
+CREATE VIRTUAL TABLE bad2 USING GRAPH_INDEX(v FLOAT[0]);
+CREATE VIRTUAL TABLE bad3 USING GRAPH_INDEX(metric=l2);

@@ -1,0 +1,10 @@
+CREATE VIRTUAL TABLE ic USING GRAPH_INDEX(embedding FLOAT[2], metric=cosine);
+INSERT INTO ic(rowid, embedding) VALUES (1, '[1,0]'), (2, '[0,1]'), (3, '[-1,0]');
+SELECT rowid, distance FROM ic WHERE embedding MATCH '[2,0]' AND k = 3;
+CREATE VIRTUAL TABLE ii USING GRAPH_INDEX(embedding FLOAT[2], metric=ip);
+INSERT INTO ii(rowid, embedding) VALUES (1, '[1,1]'), (2, '[2,2]'), (3, '[-1,-1]');
+SELECT rowid, distance FROM ii WHERE embedding MATCH '[1,1]' AND k = 3;
+CREATE VIRTUAL TABLE il USING GRAPH_INDEX(embedding FLOAT[2], metric=l2);
+INSERT INTO il(rowid, embedding) VALUES (1, '[0,0]'), (2, '[3,4]');
+SELECT rowid, distance FROM il WHERE embedding MATCH '[0,0]' AND k = 2;
+SELECT vexdb_l2_distance('[0,0]', '[3,4]');

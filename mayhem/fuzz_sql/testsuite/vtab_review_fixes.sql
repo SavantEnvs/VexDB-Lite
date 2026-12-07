@@ -1,0 +1,22 @@
+CREATE VIRTUAL TABLE idx USING GRAPH_INDEX(embedding FLOAT[2], tag TEXT, metric=l2);
+WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM c WHERE i < 100)
+INSERT INTO idx(rowid, embedding, tag) SELECT i, vexdb_f32('[' || i || ',0]'), 'a' FROM c;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' ORDER BY distance LIMIT 3 OFFSET 2;
+UPDATE idx SET tag = 'seen' WHERE embedding MATCH '[0,0]' AND k = 2;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 2 AND tag = 'seen' ORDER BY distance;
+UPDATE idx SET tag = 'x' WHERE rowid = 50;
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[50,0]' AND k = 1 AND tag = 'x';
+BEGIN;
+SAVEPOINT s1;
+INSERT INTO idx(rowid, embedding, tag) VALUES (500, vexdb_f32('[0.5,0]'), 'ghost');
+ROLLBACK TO s1;
+COMMIT;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 1;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 1;
+INSERT OR IGNORE INTO idx(rowid, embedding) VALUES (1, vexdb_f32('[99,99]'));
+SELECT count(*) FROM idx;
+SELECT count(*) FROM (SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' ORDER BY distance LIMIT -1);
+SELECT tag FROM idx WHERE rowid = 50;
+UPDATE idx SET idx = 'ef_search=99' WHERE rowid = 1;
+INSERT INTO idx(rowid, embedding, idx) VALUES (600, vexdb_f32('[6,0]'), 'ef_search=99');
+CREATE VIRTUAL TABLE bad USING GRAPH_INDEX(embedding FLOAT[2], "a:b" TEXT);

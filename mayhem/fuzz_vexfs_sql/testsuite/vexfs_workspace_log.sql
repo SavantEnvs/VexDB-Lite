@@ -1,0 +1,11 @@
+SELECT vexfs_init();
+SELECT vexfs_workspace_create('workspace-log');
+SELECT vexfs_mkdir('workspace-log', '/src');
+SELECT vexfs_write('workspace-log', '/src/main.txt', 'one');
+SELECT vexfs_snapshot_create('workspace-log', 'baseline');
+SELECT vexfs_write('workspace-log', '/src/main.txt', 'two');
+SELECT json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].commit'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].parent_commit'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].operation'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].path'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].actor'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[0].has_snapshot'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.next_before');
+SELECT json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[1].commit'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[1].has_snapshot'), json_extract(vexfs_workspace_log('workspace-log', 2, 0), '$.entries[1].snapshots[0]');
+SELECT json_extract(vexfs_workspace_log('workspace-log', 2, NULL), '$.entries[0].commit');
+SELECT json_extract(vexfs_workspace_log('workspace-log', 2, 3), '$.entries[0].commit'), json_extract(vexfs_workspace_log('workspace-log', 2, 3), '$.entries[1].commit'), json_type(vexfs_workspace_log('workspace-log', 2, 3), '$.next_before');
+SELECT vexfs_workspace_log('workspace-log', 0, 0);

@@ -1,0 +1,12 @@
+CREATE VIRTUAL TABLE idx USING GRAPH_INDEX(embedding FLOAT[2], metric=l2);
+INSERT INTO idx(rowid, embedding) VALUES (1, '[1,1]');
+BEGIN;
+INSERT INTO idx(rowid, embedding) VALUES (2, '[2,2]');
+SELECT count(*) FROM idx;
+ROLLBACK;
+SELECT count(*) FROM idx;
+BEGIN;
+INSERT INTO idx(rowid, embedding) VALUES (3, '[3,3]');
+COMMIT;
+SELECT count(*) FROM idx;
+SELECT rowid FROM idx WHERE embedding MATCH '[3,3]' AND k = 1;

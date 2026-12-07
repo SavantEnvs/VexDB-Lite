@@ -1,0 +1,33 @@
+CREATE VIRTUAL TABLE idx USING GRAPH_INDEX(embedding FLOAT[2], category TEXT, metric=l2, graph_memory_limit=20000);
+WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM c WHERE i < 200)
+INSERT INTO idx(rowid, embedding, category)
+SELECT i, vexdb_f32('[' || i || ',0]'), CASE WHEN i%2=0 THEN 'even' ELSE 'odd' END FROM c;
+SELECT kind, count(*) > 0 FROM idx_graph GROUP BY kind ORDER BY kind;
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[0,0]' AND k = 3 ORDER BY distance;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 5 AND category = 'even' ORDER BY distance;
+BEGIN;
+DELETE FROM idx WHERE rowid = 200;
+SELECT count(*) > 0 FROM idx_graph;
+SELECT rowid FROM idx WHERE embedding MATCH '[200,0]' AND k = 2 ORDER BY distance;
+COMMIT;
+UPDATE idx SET embedding = vexdb_f32('[300,0]') WHERE rowid = 199;
+SELECT count(*) > 0 FROM idx_graph;
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[300,0]' AND k = 1;
+SELECT rowid FROM idx WHERE embedding MATCH '[198,0]' AND k = 2 ORDER BY distance;
+INSERT INTO idx(idx) VALUES ('graph_memory_limit=0');
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 3 ORDER BY distance;
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[0,0]' AND k = 2 ORDER BY distance;
+INSERT INTO idx(idx) VALUES ('graph_memory_limit=20000');
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 2 ORDER BY distance;
+INSERT INTO idx(rowid, embedding, category) VALUES (500, vexdb_f32('[0.5,0]'), 'new');
+SELECT rowid, distance FROM idx WHERE embedding MATCH '[0,0]' AND k = 2 ORDER BY distance;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 3 AND category = 'new';
+INSERT INTO idx(idx) VALUES ('graph_memory_limit=20000');
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 3 ORDER BY distance;
+BEGIN;
+DELETE FROM idx WHERE rowid >= 150 AND rowid <= 199;
+SELECT count(*) FROM idx_graph;
+SELECT rowid FROM idx WHERE embedding MATCH '[0,0]' AND k = 2 ORDER BY distance;
+COMMIT;
+SELECT count(*) > 0 FROM idx_graph;
+SELECT rowid FROM idx WHERE embedding MATCH '[149,0]' AND k = 2 ORDER BY distance;

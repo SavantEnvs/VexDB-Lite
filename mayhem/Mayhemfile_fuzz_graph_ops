@@ -1,0 +1,9 @@
+project: savantenvs/VexDB-Lite
+target: fuzz_graph_ops
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+
+cmds:
+  - cmd: /mayhem/build/mayhem-bin/fuzz_graph_ops
+    libfuzzer: true
+    timeout: 10
